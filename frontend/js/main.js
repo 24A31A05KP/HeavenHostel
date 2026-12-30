@@ -331,7 +331,7 @@ function enterMenuMode() {
     if (state.session) freezeTimers(true);
 }
 
-// (v29) the HINT button / H key: an advertisement, then you can ask the game questions (hint.js)
+// Pause gameplay throughout the hint dialog and any optional rewarded ad.
 initHint({
     canOpen: () => state.mode === "playing" && !ghosts.cinematic && !ghosts.kill && !ghosts.dead && !inventory.reading,
     onOpen: () => {

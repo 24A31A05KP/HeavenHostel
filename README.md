@@ -1,4 +1,4 @@
-# Heaven Hostel v93
+# Heaven Hostel v95
 
 ## Start here
 
@@ -15,6 +15,20 @@ On Windows with Python 3 installed, extract the full folder and double-click **P
 Extract the archive. Open a terminal in the folder containing this README and run `python -m http.server 8000 --directory frontend`. Open [the local game](http://localhost:8000) in a browser with WebGL enabled. Three.js is bundled. The static game needs no database. Use [local mode](http://localhost:8000/index.html?local=1) to skip the optional server check.
 
 Use **New Game** to try puzzles and drawer interactions. **Practice** is for movement and exploration. Press **B** to open the field bag or **H** for a hint. On a phone, turn the device sideways and use the touch controls.
+
+## What changed in v95
+
+VIKRAAL now follows the sunken atrium and its stone steps during capture. The player camera follows the same path behind him, so it rises later. On the raised walkway and in a bedroom his feet return to the regular floor height. The same ground correction applies during a chase. Upper floors retain their fall protection.
+
+To check the change, let VIKRAAL catch you on the centre path or near the edge of the lawn. Watch his feet and the base of the door as he pulls you inside. The automated checks in `tests/browser/atrium95.js` cover all four exits, catches near the rim and drags on both upper residential floors.
+
+## What changed in v94
+
+Use the **brain icon** or **H** while playing. The game pauses and shows the evidence you have. Each clue has up to three hints. Pick up a matching page or solve the puzzle and the suggestions change. Story pages no longer append directions to the next item. The original in-world papers still contain their intended puzzle information.
+
+- In a browser, including Render and the offline launcher, hints are free.
+- In the Android app, choose **Watch ad for 1 hint** or **No thanks**. Each new hint requires a completed reward. Reread hints for the current clue without a connection. A new game resets them.
+- This project defaults to Google demo ads and earns no money. You need no AdMob account to build the test version. See [Android setup](android/README.md) for instructions and the two settings to add later.
 
 ## What changed in v93
 
@@ -305,5 +319,3 @@ The game works fully; cloud save and the leaderboard are simply switched off.
 ## Credits
 Code, story and art: built for this project. All pictures and posters are original (no film characters);
 every sound is one of your own files in `assets/sounds` (see `docs/SOUND_AUDIT.md` for the file-by-file list; the iron chain is `chain.mp3`, played in 3D).
-#   H e a v e n H o s t e l  
- 

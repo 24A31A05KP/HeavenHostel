@@ -19,8 +19,7 @@ import { store } from "./checkpoint.js";
 //   cellar   tin box in the CELLAR BOX ROOM  code = the chalk tally marks on the 4 cellar walls (N, E, S, W)
 //   candles  owner's room shelf  pull out the 7 registers in the order of the 3 diary pages
 //
-// hint(id) tells where every note / item of a puzzle lies, so the search is
-// easy and the thinking stays simple.
+// Player hints use the evidence rules in deductions.js.
 //
 // SPOILERS:  type   hhSpoiler()   in the browser console (F12) while the game runs
 // ======================================================
@@ -315,37 +314,6 @@ export function whereIs(key) {
     else if (tag === "f1r4") s += " (locked - its key is somewhere on the terrace)";
 
     return s;
-}
-
-// ------------------------------------------------------
-// the hint that leads to each puzzle
-// ------------------------------------------------------
-export function hint(id) {
-
-    switch (id) {
-
-        case "drawer": return "The warden's note is on the reception desk. The list of names is in Room 204, on VIKRAAL's desk.";
-
-        case "cipher": return "The locked trunk is at the foot of the bed in Room 204. Notebook: " + whereIs("cipher") + ". Mom's postcard: " + whereIs("postcard") + ".";
-
-        case "book": return "The bookcase is on the ground floor, in the walkway on the south side of the garden (between Room 107 and Room 108). The warden's note about the book: " + whereIs("bookNote") + ".";
-
-        case "fuse": return "The fuse box is in the little room on the terrace, beside the door. Electrician's cards: " + whereIs("card1") + " and " + whereIs("card2") + ".";
-
-        case "radio": return "The old radio is on the reception desk. Station card: " + whereIs("stations") + ". VIKRAAL's draft letter: " + whereIs("draft") + ".";
-
-        case "keys": return "The key board hangs behind the reception desk. The warden's room lists: " + whereIs("k1") + " and " + whereIs("k2") + ".";
-
-        case "rat": return "The rat hole is on the ground floor, in the walkway on the north side of the garden (between Room 101 and Room 102), near the floor. Something the rat likes is lying in " + whereIs("cheese") + ".";
-
-        case "lever": return "The broken lever is on the back wall of the terrace room, right of the hidden wall cupboard. The missing handle is lying in " + whereIs("handle") + ".";
-
-        case "cellar": return "The trapdoor to the CELLAR is in Room 106 (ground floor, south side). The cellar key is hidden in the hostel: the left stairs, the reception desk, or a dorm trunk. VIKRAAL's note about his tin box: " + whereIs("cellarNote") + ".";
-
-        case "candles": return "The seven registers are on the shelf in the owner's room on the terrace. VIKRAAL's diary pages: " + whereIs("d1") + ", " + whereIs("d2") + " and " + whereIs("d3") + ".";
-    }
-
-    return "";
 }
 
 // ------------------------------------------------------

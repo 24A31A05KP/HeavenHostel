@@ -8,19 +8,49 @@ def copyGame = tasks.register("copyGame", Sync) {
     into(gameAssets)
 }
 
+// Debug always uses Google's demo placement. Real IDs must be supplied together.
+def demoApp = "ca-app-pub-3940256099942544~3347511713"
+def demoUnit = "ca-app-pub-3940256099942544/5224354917"
+def liveApp = providers.gradleProperty("HH_ADMOB_APP_ID").getOrElse("").trim()
+def liveUnit = providers.gradleProperty("HH_HINT_UNIT_ID").getOrElse("").trim()
+def live = !liveApp.isEmpty() || !liveUnit.isEmpty()
+if (live && (!(liveApp ==~ /ca-app-pub-[0-9]{16}~[0-9]{10}/) ||
+             !(liveUnit ==~ /ca-app-pub-[0-9]{16}\/[0-9]{10}/) ||
+             liveApp.take(27) != liveUnit.take(27) ||
+             liveApp.take(27) == demoApp.take(27))) {
+    throw new GradleException("Set both Heaven Hostel AdMob IDs from the same account, or leave both unset for test ads.")
+}
+
 android {
+    buildFeatures { buildConfig true }
     namespace "in.bharat.heavenhostel"
     compileSdk 36
     defaultConfig {
         applicationId "in.bharat.heavenhostel"
         minSdk 26
         targetSdk 36
-        versionCode 93
-        versionName "0.93"
+        versionCode 95
+        versionName "0.95"
+        manifestPlaceholders = [admobAppId: demoApp]
+        buildConfigField "String", "HINT_AD_UNIT", '"' + demoUnit + '"'
+        buildConfigField "boolean", "DEMO_ADS", "true"
+    }
+    buildTypes {
+        release {
+            if (live) {
+                manifestPlaceholders = [admobAppId: liveApp]
+                buildConfigField "String", "HINT_AD_UNIT", '"' + liveUnit + '"'
+                buildConfigField "boolean", "DEMO_ADS", "false"
+            }
+        }
     }
     sourceSets.main.assets.srcDir(gameAssets)
     androidResources { noCompress += ["glb", "wav", "mp3"] }
 }
 tasks.named("preBuild").configure { dependsOn(copyGame) }
 
-dependencies { implementation "androidx.webkit:webkit:1.12.1" }
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+    implementation "com.google.android.gms:play-services-ads:25.6.0"
+    implementation "com.google.android.ump:user-messaging-platform:4.0.0"
+}

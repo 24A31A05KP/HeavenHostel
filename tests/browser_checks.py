@@ -8,11 +8,11 @@ from playwright.sync_api import sync_playwright
 
 TESTS = Path(__file__).resolve().parent
 GAME = TESTS.parent / "frontend"
-CASES = ["verify66", "check66", "story66", "pickup66", "more65", "perf66", "resume67", "drawer67", "drawer67_touch", "ramu68", "encounters69", "graphics70", "graphics70_touch", "sound71", "sound71_touch", "mobile72", "mobile72_touch", "play73", "play73_touch", "progress73", "progress73_touch", "escape74", "escape74_touch", "sound75", "sound75_touch", "lives76", "lives76_touch", "polish77", "polish77_touch", "coordinates81", "coordinates81_touch", "hunter85", "hunter85_touch", "furniture86", "furniture86_touch", "pursuit87", "pursuit87_touch", "night88", "night88_touch","flight89","flight89_touch","final89","final89_touch","routes90","routes90_touch","sprint91","sprint91_touch"]
+CASES = ["atrium95","atrium95_touch", "hints94_touch", "verify66", "check66", "story66", "pickup66", "more65", "perf66", "resume67", "drawer67", "drawer67_touch", "ramu68", "encounters69", "graphics70", "graphics70_touch", "sound71", "sound71_touch", "mobile72", "mobile72_touch", "play73", "play73_touch", "progress73", "progress73_touch", "escape74", "escape74_touch", "sound75", "sound75_touch", "lives76", "lives76_touch", "polish77", "polish77_touch", "coordinates81", "coordinates81_touch", "hunter85", "hunter85_touch", "furniture86", "furniture86_touch", "pursuit87", "pursuit87_touch", "night88", "night88_touch","flight89","flight89_touch","final89","final89_touch","routes90","routes90_touch","sprint91","sprint91_touch"]
 
 
 def check(browser, origin, name):
-    touch = name not in ("story66", "pickup66", "resume67", "drawer67", "graphics70", "sound71", "play73", "progress73", "escape74", "sound75", "lives76", "polish77", "coordinates81", "hunter85", "furniture86", "pursuit87", "night88","flight89","final89","routes90","sprint91")
+    touch = name not in ("atrium95", "story66", "pickup66", "resume67", "drawer67", "graphics70", "sound71", "play73", "progress73", "escape74", "sound75", "lives76", "polish77", "coordinates81", "hunter85", "furniture86", "pursuit87", "night88","flight89","final89","routes90","sprint91")
     scale = 3 if name in ("mobile72","mobile72_touch","lives76_touch") else 1
     page = browser.new_page(viewport={"width": 480, "height": 270}, has_touch=touch, is_mobile=touch, device_scale_factor=scale, service_workers="block")
     if name in ("mobile72", "mobile72_touch"):
@@ -20,6 +20,11 @@ def check(browser, origin, name):
         page.add_init_script(f"""
             Object.defineProperty(navigator, "hardwareConcurrency", {{value:{cores}}});
             Object.defineProperty(navigator, "deviceMemory", {{value:{cores}}});
+        """)
+    if name == "hints94_touch":
+        page.add_init_script("""
+          window.requests94=[];
+          window.HostelAds={postMessage:m=>requests94.push(m)};
         """)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))

@@ -1,4 +1,4 @@
-self.hostelVersion="93-7031a42112b24e";
+self.hostelVersion="95-8060de496c364c";
 self.hostelFiles=[
   "assets/icon-192.png",
   "assets/icon-512.png",
@@ -177,6 +177,7 @@ self.hostelFiles=[
   "assets/story/story_title.png",
   "assets/story/story_village.png",
   "assets/story/story_wish.png",
+  "hints94.css",
   "hostel87.css",
   "index.html",
   "js/ambience.js",
@@ -194,6 +195,7 @@ self.hostelFiles=[
   "js/collision.js",
   "js/controlshint.js",
   "js/courtyard.js",
+  "js/deductions.js",
   "js/dressing.js",
   "js/encounters.js",
   "js/events.js",

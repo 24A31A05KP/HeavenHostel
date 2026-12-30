@@ -12,8 +12,8 @@ for(let i=0;i<30;i++){
  a.flags.add('main_unlocked');a.flags.add('gate_broken');a.items.add('cellar_key');
  const find=k=>{
   const room=roomName(c.rooms[k]),h=hintLines();
-  assert(h.length===3&&h[2].includes(room),[k,room,h].join(' '));
-  assert(!h[0].includes(room)&&!h[1].includes(room),'early solution');
+  assert(h.length===3&&h.every(t=>!t.includes(room)&&!/(floor|room [0-9]|north|south|east|west|terrace|reception)/i.test(t)),[k,room,h].join(' '));
+  assert(new Set(h).size===3,'distinct hints');
   a.items.add(['cheese','handle'].includes(k)?k:'pz_'+c.rooms[k]); checks++;
  };
  find('ramuNote');

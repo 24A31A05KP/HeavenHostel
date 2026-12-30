@@ -10,11 +10,16 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+import java.util.Collections;
+import java.io.ByteArrayInputStream;
 
 public final class HostelActivity extends Activity {
     private WebView game;
+    private HintAds ads;
     private static final String START =
-        "https://appassets.androidplatform.net/index.html?touch=1&local=1";
+        "https://appassets.androidplatform.net/index.html?touch=1&local=1&native=1";
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -35,12 +40,22 @@ public final class HostelActivity extends Activity {
                 WebResourceResponse asset = local.shouldInterceptRequest(req.getUrl());
                 if (asset != null && req.getUrl().getPath().endsWith(".js"))
                     asset.setMimeType("application/javascript");
+                if (asset == null) return new WebResourceResponse("text/plain", "UTF-8", 403,
+                    "Blocked", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
                 return asset;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return !START.equals(req.getUrl().toString());
             }
         });
+        ads = new HintAds(this);
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(game, "HostelAds",
+                Collections.singleton("https://appassets.androidplatform.net"),
+                (view, message, origin, main, reply) -> {
+                    if (main && START.equals(view.getUrl())) ads.receive(message.getData(), reply);
+                });
+        }
         setContentView(game);
         game.loadUrl(START);
     }
@@ -52,19 +67,23 @@ public final class HostelActivity extends Activity {
     }
     @Override protected void onPause() {
         game.evaluateJavascript("window.dispatchEvent(new Event('hh-device-pause'))", null);
+        ads.resumed = false;
         game.onPause();
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
         game.onResume();
+        ads.resumed = true;
     }
     @Override public void onBackPressed() {
-        game.evaluateJavascript("if(window.__game?.state.mode==='playing'){" +
+        game.evaluateJavascript("if(window.__game?.state.mode==='hint'){" +
+            "window.dispatchEvent(new Event('hh-hint-close'));true}else if(window.__game?.state.mode==='playing'){" +
             "window.dispatchEvent(new Event('hh-device-pause'));true}else{false}",
             result -> { if (!"true".equals(result)) moveTaskToBack(true); });
     }
     @Override protected void onDestroy() {
+        ads.destroy();
         game.destroy();
         super.onDestroy();
     }

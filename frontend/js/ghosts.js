@@ -13,7 +13,7 @@ import { createGhostModel, buildChainLoop } from "./ghostmodel.js";
 import { anim, ghostFx } from "./haunted.js";
 import { audio } from "./audio.js";
 import { events } from "./events.js";
-import { DOOR_Z, DZ, BUILDING_Z0, BUILDING_Z1, VOID, ROOF_STEPS, roofTreadY, inVoid } from "./layout.js";
+import { DOOR_Z, DZ, BUILDING_Z0, BUILDING_Z1, VOID, ROOF_STEPS, roofTreadY, inVoid, COURT_EXITS, COURT_STEPS, courtyardY, courtyardFlight } from "./layout.js";
 
 import { inventory } from "./inventory.js";
 import { taunt, speak, voiceLine, respond, talking } from "./ghostvoice.js";
@@ -1477,6 +1477,11 @@ if (Math.abs(p.x) < 15.2 && p.z > BUILDING_Z0 - 0.2 && p.z < BUILDING_Z1 + 0.2) 
         const pl = this.player;
         if (!pl || typeof pl.getGroundHeight !== "function") return;
         const pos = this.model.root.position;
+        // The sunken lawn is real support, not a missing floor over a shaft.
+        if(this.fl===0 && !this.cellarV && inVoid(pos.x,pos.z,.2)) {
+            this.gy=courtyardY(pos.x,pos.z);
+            return;
+        }
         const keepA = pl._groundIsStair, keepB = pl._groundSpiral;        // (the player's own state is not touched)
         let g = pl.getGroundHeight(pos.x, pos.z, this.gy + 0.35);
         pl._groundIsStair = keepA; pl._groundSpiral = keepB;
@@ -4185,6 +4190,8 @@ update(dt, t) {
                 run:-ROOF_STEPS.run,rise:ROOF_STEPS.height/ROOF_STEPS.count,n:ROOF_STEPS.count,base:ROOF_STEPS.base,direction:Math.sign(b.x-a.x)};
             if(a&&b&&Math.abs(a.y-b.y)===4)return {base:Math.min(a.y,b.y),direction:Math.sign(b.z-a.z)};
         }
+        if(this.fl===0 && !this.cellarV && inVoid(pos.x,pos.z,.26))
+            return courtyardFlight(pos.x,pos.z,this.yaw);
         const dx=pos.x+20.5,dz=pos.z-12,r=Math.hypot(dx,dz);
         if(r>.4&&r<2.4 && this.gy>.05 && this.gy<=12){
             const turn=Math.sign(dx*Math.cos(this.yaw)-dz*Math.sin(this.yaw))||1;
@@ -4651,6 +4658,17 @@ update(dt, t) {
         dx /= dl;
         dz /= dl;
 
+        // Keep the capture on the lawn if the usual pose would put his
+        // feet across the retaining wall. The stair openings stay usable.
+        const at=cam.position;
+        if(!cellar && this.fl===0 && inVoid(at.x,at.z) && !this.stairing) {
+            const tx=at.x+dx*1.05,tz=at.z+dz*1.05;
+            if(!inVoid(tx,tz) && !courtyardFlight(at.x,at.z,this.yaw)) {
+                if(tx<=VOID.x0 || tx>=VOID.x1)dx=-dx;
+                if(tz<=VOID.z0 || tz>=VOID.z1)dz=-dz;
+            }
+        }
+
         // (v24) while he kills you he says it out loud
         audio.captureWindup(!talking());
         // Fit the initial pose in the free space along the approach. Never
@@ -4696,6 +4714,7 @@ update(dt, t) {
         m.y = this.gy = cam.position.y-EYE;
 
         this.fl = k.camFl;
+        if(!k.stay) this.groundCapture();
         this.stairing = null;
 
         this.yaw = Math.atan2(-dx, -dz);
@@ -4731,6 +4750,18 @@ update(dt, t) {
         if (Math.hypot(p.x + 20.5, p.z - 12) < 4.6 && feet > 0.9) return true;
         if (p.x < -14.0 && p.x > -20.5 && Math.abs(p.z - 12) < 1.6 && feet > 9) return true;
         return false;
+    }
+
+    // A drag stays on its starting storey. Query the actor and the trailing
+    // camera separately because the chain spans several steps at once.
+    captureY(x,z) {
+        return this.kill.camFl===0 ? courtyardY(x,z) : FLOORS[this.kill.camFl];
+    }
+
+    groundCapture() {
+        const m=this.model.root.position;
+        m.y=this.gy=this.model.floorY=this.captureY(m.x,m.z);
+        this.model.eyePos(this.eye);
     }
 
     planDrag() {
@@ -4773,7 +4804,36 @@ update(dt, t) {
         k.path = null;
 
         if (from && best) {
-
+            // A nearby hall node can be across the retaining wall. Enter the
+            // walkway through a real stair opening, even after an off-axis catch.
+            if(k.camFl===0 && inVoid(m.x,m.z)) {
+                let route=null, cost=Infinity;
+                const climbing=courtyardFlight(m.x,m.z,this.yaw);
+                for(const {axis,cross,edge,sign} of COURT_EXITS) {
+                    const end=axis==="x"?10.5:LANE_Z;
+                    const landing=NAV.nodes.find(n=>n.fl===0 && n.type==="hall" &&
+                        n[axis]===sign*end && n[cross]===0);
+                    if(!landing)continue;
+                    const path=findPath(landing.i,best.i)?.map(i=>NAV.nodes[i]);
+                    if(!path || path.some(n=>n.fl!==0||n.garden||n.locked))continue;
+                    const foot={type:"hall",fl:0,[axis]:edge-sign*(2*COURT_STEPS.run+.55),[cross]:0};
+                    // Once on a tread, keep climbing instead of turning back.
+                    if(climbing && (climbing.axis!==axis || Math.sign(climbing.run)!==sign))continue;
+                    const aligned=climbing || (Math.abs(m[cross])<COURT_STEPS.halfWidth-.3 &&
+                        sign*(m[axis]-foot[axis])>=0);
+                    if(!aligned)path.unshift(foot);
+                    let length=0, prev=m;
+                    for(const node of path){
+                        length+=Math.hypot(node.x-prev.x,node.z-prev.z);
+                        prev=node;
+                    }
+                    if(length<cost){cost=length;route=path;}
+                }
+                if(route) {
+                    k.path=route;k.pi=0;k.roomNode=best;k.dragPath=true;
+                    return;
+                }
+            }
             const p = findPath(from.i, best.i);
 
             if (p) {
@@ -4887,7 +4947,8 @@ update(dt, t) {
             roll+=.044*pose.impact*(k.fromHiding?-1:1);
             m.x = base.x + k.dirX * dist;
             m.z = base.z + k.dirZ * dist;
-            m.y = base.y - EYE;   // (v24) on the stairs he stands on the SAME step height as you, not inside the stairs
+            if(k.stay)m.y=base.y-EYE;
+            else this.groundCapture();
             camY=base.y-pose.dip;
 
             // the camera snaps back, then looks up at his face
@@ -4920,7 +4981,8 @@ update(dt, t) {
 
             m.x = base.x + k.dirX * Math.min(.6,k.clearance);
             m.z = base.z + k.dirZ * Math.min(.6,k.clearance);
-            m.y = base.y - EYE;
+            if(k.stay)m.y=base.y-EYE;
+            else this.groundCapture();
             // the chain end is closed round your neck (just below the camera)
             this.neck.set(
                 base.x + k.dirX * 0.1,
@@ -4978,8 +5040,9 @@ update(dt, t) {
                 k.seq = 0;
                 k.pi = 0;
 
-                // the chain has to turn him round: first he walks to the first node
-                this.yaw = this.yaw;
+                // The chain pose is closer than the initial grab. It can start
+                // on a different tread, so route from the actual foot position.
+                if(k.camFl===0 && inVoid(m.x,m.z,.3)) this.planDrag();
             }
         }
 
@@ -5035,12 +5098,16 @@ update(dt, t) {
 
                     this.yaw += clamp(angDiff(this.yaw, want), -4 * dt, 4 * dt);
 
+                    // Turn before taking a stride, so the first step cannot
+                    // swing sideways off a narrow stair or through the rim.
+                    if(k.camFl===0 && inVoid(m.x,m.z,.4)) {
+                        speed*=Math.max(0,Math.cos(angDiff(this.yaw,want)))**3;
+                    }
                     const mv = Math.min(d, speed * dt);
 
                     m.x += Math.sin(this.yaw) * mv;
                     m.z += Math.cos(this.yaw) * mv;
 
-                    // height: stairs are never part of the drag (same floor)
                     this.speed = speed;
                 }
             }
@@ -5056,6 +5123,8 @@ update(dt, t) {
                 k.arrived = (k.arrived || 0) + dt;
             }
 
+            this.groundCapture();
+
             // trail of the ghost's footprints
             const last = k.hist[k.hist.length - 1];
 
@@ -5068,7 +5137,9 @@ update(dt, t) {
 
             camX = this.v2.x;
             camZ = this.v2.z;
-            camY = FLOORS[k.camFl] + 0.85 + Math.sin(k.t * 3.2) * 0.04;
+            const drop=clamp(k.t/.42,0,1);
+            const low=this.captureY(camX,camZ)+.85+Math.sin(k.t*3.2)*.04;
+            camY=base.y+(low-base.y)*drop*drop*(3-2*drop);
 
             this.neck.set(camX, camY - 0.18, camZ);
 
@@ -5153,7 +5224,7 @@ update(dt, t) {
                 }
                 const d=Math.hypot(x-m.x,z-m.z);
                 k.closeup={x,z, dx:d>.08?(x-m.x)/d:-k.dirX, dz:d>.08?(z-m.z)/d:-k.dirZ,
-                    y:k.stay?base.y:FLOORS[k.camFl]+.85};
+                    y:k.stay?base.y:this.captureY(x,z)+.85};
             }
             const a=k.closeup, t=clamp(k.t/.84,0,1), lift=t*t*(3-2*t);
             if (k.stay) {
@@ -5278,11 +5349,6 @@ update(dt, t) {
             cam.quaternion.setFromRotationMatrix(this.tmpM);
         }
 
-        // the ghost's own height
-        if (k.phase >= 3 && !k.stay) {
-            m.y = this.gy;
-        }
-
         // ---- the ghost body + chain ----
         if (k.phase !== 3) this.speed = 0;
 
@@ -5290,6 +5356,7 @@ update(dt, t) {
         model.root.rotation.y=this.yaw;
         model.update(dt, {
             speed: k.phase === 3 ? this.speed : 0,
+            flight:shot===3 && !k.stay && k.camFl===0 ? courtyardFlight(m.x,m.z,this.yaw) : null,
             mood:"angry", grip, headTilt:tilt, lockEyes:shot===5,
             run: false,
             look:shot===3 ? look : cam.position,

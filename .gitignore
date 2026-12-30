@@ -7,9 +7,3 @@ node_modules/
 *.zip
 .DS_Store
 .vscode/
-
-node_modules/
-dist/
-.env
-.env.*
-*.zip

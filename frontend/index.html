@@ -663,6 +663,7 @@
     <link rel="stylesheet" href="./night80.css">
     <link rel="stylesheet" href="./hostel87.css">
     <link rel="stylesheet" href="./v91.css">
+    <link rel="stylesheet" href="./hints94.css">
     <style>
         #screen-settings #touch-look-row[hidden] { display:none }
         body.touch #screen-settings .panel { overscroll-behavior:contain; touch-action:pan-y }
@@ -806,6 +807,7 @@
                 <button aria-controls="pref-display" aria-pressed="true">Display</button>
                 <button aria-controls="pref-controls" aria-pressed="false">Controls</button>
                 <button aria-controls="pref-audio" aria-pressed="false">Sound</button>
+                <button id="ads-tab" aria-controls="pref-privacy" aria-pressed="false" hidden>Privacy</button>
             </nav>
             <div class="pref-page" id="pref-display">
             <div class="row">
@@ -870,6 +872,10 @@
                 <span class="val" id="val-sfx"></span>
             </div>
             <p class="note">Sound effects control VIKRAAL’s chain, chase and capture sounds.</p>
+            </div>
+            <div class="pref-page" id="pref-privacy" hidden>
+            <p class="note">Ads are optional. You can finish the game without watching any. A completed ad unlocks one new hint for your current clue.</p>
+            <button id="ads-privacy" hidden>Ad privacy options</button><div id="ads-info" role="status"></div>
             </div>
         </div>
 

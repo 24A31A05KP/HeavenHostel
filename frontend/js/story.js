@@ -16,7 +16,7 @@ import { audio } from "./audio.js";
 import { events } from "./events.js";
 import { chapter2Cinematic, gateLockCinematic } from "./cinematic.js";
 import { CLUES, STORY, STORY3, STORY4, ENDING, LETTER } from "./clues.js";
-import { theCase, hint, whereIs, papersOf } from "./gen.js";
+import { theCase, whereIs, papersOf } from "./gen.js";
 import { locks } from "./locks.js";
 
 // 3 + 3 + 3 puzzles, then the final one
@@ -348,10 +348,6 @@ class Story {
 
         let t = CLUES[id].text.replace("@WORD@", theCase().word).replace("@ROOM@", theCase().keys.room).replace("@FREQ@", theCase().radio.answer.toFixed(1) + " MHz").replace("@GATEKEY@", whereIs("gatekey"));
 
-        const nx = ORDER.find((x) => !this.solved(x) && x !== id);
-
-        if (nx && id !== "candles") t += "\n\n- - - - - - - - - -\nHINT for the next clue:\n" + hint(nx);
-
         return t;
     }
 
@@ -390,46 +386,7 @@ class Story {
 
         this.ui();
 
-        // saves from before the 3-3-3 chapters: a chapter whose puzzles are all done counts as shown
-// (v27) the chapter stories are shown by solve() (queue): refresh() never marks them as shown any more
-
-        const c1 = this.count(L1), c2 = this.count(L2), c3 = this.count(L3), cf = this.count(FINAL);
-
-        let ch = "", ob = "", ht = "";
-
-        if (!this.flag("gate_broken")) {
-            ch = "Heaven Hostel"; ob = "Get through the gate."; ht = "The chain is old, but strong. Something heavy might break it.";
-        }
-        else if (!this.flag("main_unlocked")) {
-            ch = "Heaven Hostel"; ob = "Get into the hostel."; ht = "The key to the front door must be somewhere in the compound.";
-        }
-        else if (!this.flag("story_shown")) {
-            ch = "Chapter 1"; ob = "What happened to VIKRAAL?  Clues " + c1 + " / " + L1.length;
-            ht = (c1 === 0 ? "It all began in Room 204. " : "") + hint(this.next());
-        }
-        else if (!this.flag("story3_shown")) {
-            ch = "Chapter 2"; ob = "What does the hostel remember?  Clues " + c2 + " / " + L2.length; ht = hint(this.next());
-        }
-        else if (!this.flag("story4_shown")) {
-            ch = "Chapter 3"; ob = "What did VIKRAAL promise?  Clues " + c3 + " / " + L3.length; ht = hint(this.next());
-        }
-        else if (cf < FINAL.length) {
-            ch = "Final chapter"; ob = "Pull out the seven registers.  His last wish."; ht = hint(this.next());
-        }
-        else if (!this.flag("letter_found")) {
-            ch = "Final chapter"; ob = "Find VIKRAAL's letter."; ht = "Where did he sit alone, watching the gate?  (Behind the hostel, in the old graveyard, a stone door has risen out of the ground.)";
-        }
-        else if (!this.flag("room_entered")) {
-            ch = "Final chapter"; ob = "Take VIKRAAL's letter down to the hidden room."; ht = "The old graveyard behind the hostel: open the iron gate and walk down the stone stairs.";
-        }
-        else if (!inventory.has("ramu_letter") && !this.flag("game_finished")) {
-            ch = "The end"; ob = "Bring VIKRAAL's letter."; ht = "It is sewn inside the swing seat in the yard. Cut it open with the rusty blade.";
-        }
-        else {
-            ch = "The end"; ob = "Lay VIKRAAL's letter on his bed."; ht = "Stand near his bed.";
-        }
-
-// (v24) no more clue box at the top of the screen: the clues are the papers and objects in the game itself
+        // The brain panel is the only hint UI. Keep the old HUD hidden.
         this.box.innerHTML = "";
         this.box.style.display = "none";
     }
@@ -707,7 +664,7 @@ const clue = { title: CLUES[id].title };
 
 inventory.define(cid, { name: clue.title, kind: "letter", text: clue.text, icon: "\uD83D\uDCDC" });
         inventory.add(cid);
-        // this page holds the hint for the NEXT puzzle: it stays in the bag until that puzzle is solved
+        // keep this story page with the next puzzle: it stays in the bag until that puzzle is solved
         const nx = this.next();
         if (nx) inventory.setFlag("hintfor_" + nx + "__" + id);
 

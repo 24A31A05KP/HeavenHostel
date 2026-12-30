@@ -7,6 +7,6 @@ paths=sorted(p.relative_to(game).as_posix() for p in game.rglob('*') if p.is_fil
 h=hashlib.sha256()
 for file in paths:
  h.update(file.encode());h.update((game/file).read_bytes())
-data='self.hostelVersion="93-'+h.hexdigest()[:14]+'";\nself.hostelFiles='+json.dumps(paths,indent=2)+';\n'
+data='self.hostelVersion="95-'+h.hexdigest()[:14]+'";\nself.hostelFiles='+json.dumps(paths,indent=2)+';\n'
 (game/'offline-list.js').write_text(data)
 print(len(paths),sum((game/f).stat().st_size for f in paths))

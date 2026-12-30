@@ -38,6 +38,41 @@ export function inVoid(x, z, margin) {
     return x > VOID.x0 - m && x < VOID.x1 + m && z > VOID.z0 - m && z < VOID.z1 + m;
 }
 
+// The garden is part of level zero. Each entrance has two stone treads
+// between the lawn and the surrounding walkway (three equal rises).
+export const COURT_STEPS = {halfWidth:1.2, run:.5, rise:PIT/3};
+export const COURT_EXITS = ["x","z"].flatMap(axis=>[-1,1].map(sign=>({
+    axis, sign, edge:VOID[axis+(sign>0?"1":"0")],
+    cross:axis==="x"?"z":"x"
+})));
+
+export function courtyardFlight(x,z,yaw) {
+    for(const exit of COURT_EXITS) {
+        const {axis,edge,sign}=exit;
+        const along=axis==="x"?x:z, across=axis==="x"?z:x;
+        const depth=sign*(edge-along);
+        if(Math.abs(across)>COURT_STEPS.halfWidth || depth<-.25 || depth>2*COURT_STEPS.run+.3)continue;
+        const forward=axis==="x"?Math.sin(yaw):Math.cos(yaw);
+        return {kind:"courtyard",axis,origin:edge-2*sign*COURT_STEPS.run,
+            run:sign*COURT_STEPS.run,rise:COURT_STEPS.rise,n:3,base:-PIT,
+            direction:Math.sign(forward)||sign};
+    }
+    return null;
+}
+
+// Body and lens ease across each riser. Foot and chain contact still use
+// the individual stone tops. The small overlap follows the player collider.
+export function courtyardY(x,z) {
+    const {halfWidth,run,rise}=COURT_STEPS;
+    const dx=Math.min(x-VOID.x0,VOID.x1-x), dz=Math.min(z-VOID.z0,VOID.z1-z);
+    const depth=Math.min(dx,dz);
+    if(depth<-.18)return 0;
+    const ease=d=>{const t=Math.max(0,Math.min(1,.5-d/.34));return t*t*(3-2*t)};
+    const across=dx<dz?Math.abs(z):Math.abs(x);
+    if(across>halfWidth+.1)return -PIT*(1-ease(depth));
+    return -PIT+rise*(ease(depth-2*run-.05)+ease(depth-run-.05)+ease(depth));
+}
+
 // The iron stairs climb west from the terrace to the small roof.
 export const ROOF_STEPS = { xTop: 4.3, z: -13.4, base: 12, height: 3.4, count: 17, run: .27, width: 1.46 };
 export function roofTreadY(x) {

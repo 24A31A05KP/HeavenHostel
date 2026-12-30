@@ -63,7 +63,7 @@ export class EncounterMemory {
 
 // Coordinate along a flight in units of one tread, ascending in index order.
 function progress(f,x,z) {
-    if(f.kind!=="spiral")return (x-f.origin)/f.run;
+    if(f.kind!=="spiral")return ((f.axis==="z"?z:x)-f.origin)/f.run;
     const a=Math.atan2(z-12,x+20.5),da=Math.PI/8;
     // Step 44 points east. Select the revolution closest to the feet.
     const near=44+a/da;

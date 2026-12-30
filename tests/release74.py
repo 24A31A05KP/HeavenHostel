@@ -18,7 +18,11 @@ ANDROID = ROOT / "android" / "app"
 def verify(dest):
     app = ANDROID / "src/main"
     manifest = ET.parse(app / "AndroidManifest.xml")
-    assert not manifest.findall("uses-permission")
+    ns = "{http://schemas.android.com/apk/res/android}"
+    assert {p.get(ns+"name") for p in manifest.findall("uses-permission")} == {
+        "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}
+    assert any(m.get(ns+"name") == "com.google.android.gms.ads.APPLICATION_ID"
+               for m in manifest.findall("application/meta-data"))
     assert (app / "res/drawable-nodpi/hostel.png").read_bytes() == (GAME / "assets/icon-512.png").read_bytes()
     gradle = (ANDROID / "build.gradle").read_text()
     excluded = set(re.findall(r'"([^"]+)"', next(line for line in gradle.splitlines() if 'exclude "' in line)))
@@ -68,7 +72,7 @@ def exercise(dest, executable):
                 route.abort()
         page.route("**/*",only_local)
         try:
-            page.goto(origin + "/index.html?touch=1&local=1", wait_until="domcontentloaded", timeout=120000)
+            page.goto(origin + "/index.html?touch=1&local=1&native=1", wait_until="domcontentloaded", timeout=120000)
             page.wait_for_function("!!window.__game", polling=250,timeout=120000)
             page.evaluate("""async () => {
                 const {menu}=await import('/js/menu.js');

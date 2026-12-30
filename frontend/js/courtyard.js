@@ -6,7 +6,7 @@ import {
 } from "./haunted.js";
 
 import { lawnShade } from "./night70.js";
-import { VOID, PIT, DOOR_Z } from "./layout.js";
+import { VOID, PIT, DOOR_Z, COURT_STEPS } from "./layout.js";
 
 // ======================================================
 // THE COURTYARD GARDEN  (v56)
@@ -171,9 +171,9 @@ function buildGarden(scene, cs, interaction) {
     const R = newBuilder(ctx, 0, -PIT, 0);            // everything below is measured from the lawn
     const W = VOID.x1 - VOID.x0, D = VOID.z1 - VOID.z0;
     const yw = -PIT;                                  // world height of the lawn
-    const SW = 1.2;                                   // half the width of a flight of steps
-    const SD = 0.5;                                   // depth of one step
-    const RISE = PIT / 3;
+    const SW = COURT_STEPS.halfWidth;                                   // half the width of a flight of steps
+    const SD = COURT_STEPS.run;                                   // depth of one step
+    const RISE = COURT_STEPS.rise;
 
     // ---- the player walks on the lawn: no ground floor here, a platform PIT lower instead ----
     cs.holes.push({ x0: VOID.x0, x1: VOID.x1, z0: VOID.z0, z1: VOID.z1, on: true });

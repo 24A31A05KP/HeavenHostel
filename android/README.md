@@ -1,13 +1,30 @@
-# Android project
+# Heaven Hostel v95 for Android
 
-This is an unsigned Android Studio project. The build uses the sibling frontend folder, so keep the extracted directory structure. The app loads the game from bundled assets in a WebView, stores progress locally and requests no network permission. There is no database setup.
+The ZIP includes an Android Studio project. It bundles the game from the neighbouring frontend folder. Play works offline. Requesting new hints uses the native Google Mobile Ads SDK and needs a connection. The web version has no ad SDK. This package contains source code and no APK.
 
-## Build for a test phone
+## Try it without an AdMob account
 
-1. Use an Android development machine with JDK 17, Android SDK 36 and Gradle 8.11.1. Open the android folder in Android Studio. Select a local Gradle installation. A Gradle wrapper is not included. Allow dependency downloads during the first sync.
-2. Set the final application ID before publishing. The current ID `in.bharat.heavenhostel` is provisional. Leave the namespace and Java package together.
-3. Build and run the debug app on a phone. From this directory the command is `gradle :app:assembleDebug`. The expected output is `app/build/outputs/apk/debug/app-debug.apk`.
-4. Before distribution, test the app and choose the permanent signing key. Android Studio can generate a signed app bundle using the app module. Do not commit signing keys or passwords.
+1. Extract the whole ZIP. Open the **android** folder in Android Studio. Install Android SDK 36 and use JDK 17 for Gradle. Allow the first sync to download dependencies. The included Gradle wrapper uses version 8.11.1.
+2. Connect an Android phone with USB debugging enabled and choose **Run** for the debug app. Alternatively, open PowerShell in the android folder and run `.\gradlew.bat :app:assembleDebug` for a debug APK under `app/build/outputs/apk/debug/app-debug.apk`.
+3. Start a new game online. Tap the brain and select **No thanks**. Check that play resumes immediately. Open the brain again and choose **Watch ad for 1 hint**. Verify the Google test ad label. Finish it, close it and check that exactly one hint appears.
+4. Open the same clue again. Rereading should cost nothing. Try another hint, close the ad before earning the reward and check that the count stays the same. Test airplane mode and Android Back while loading. Pick up another relevant paper and check that the advice changes. Verify the third hint never states a room number or an exact answer.
+5. Use debug builds during development. Test traffic earns no money. An empty ad response or early close should let you return to the same game. Ads never start automatically.
+
+## Later, when you have an account
+
+1. Confirm the permanent Android application ID before publishing. The provisional ID is `in.bharat.heavenhostel`. Leave the Java namespace intact. Add the matching Android app in AdMob. Create a **Rewarded** unit with a reward of **1 hint**. Use standard Google rewarded ads. The client expects Google's reward callback before dismissal. Retest callback ordering if you add mediation.
+2. Configure applicable privacy messages in AdMob. Review the audience, consent requirements, privacy policy, ads declaration and Play Data safety answers for the final build, including SDK data collection and merged permissions. Live mode checks Google UMP before initializing ads. Players can revisit **Settings → Privacy → Ad privacy options**. The sample build uses the Google demo placement and has no publisher privacy form.
+3. In your own Gradle user properties file on Windows at `%USERPROFILE%\.gradle\gradle.properties`, set both lines below. Replace the example text entirely with the values from AdMob. The app ID includes a tilde and the rewarded unit ID includes a slash. Never enter a password or signing key here.
+
+```properties
+HH_ADMOB_APP_ID=your_Android_app_ID
+HH_HINT_UNIT_ID=your_rewarded_ad_unit_ID
+```
+
+4. Sync Gradle. Debug stays on Google's sample IDs. Release uses your IDs when both are provided. With both settings absent, release also uses demo IDs. The build rejects incomplete pairs. The checks validate format and matching publisher prefixes only. They cannot verify an AdMob account.
+5. Before distribution, use registered test devices for any production-ID checks. Verify consent, reward, skip, failure, resume and privacy options on a real device. Never click live ads to test them. Confirm your app's eligibility and ad serving status in AdMob. Generate a signed app bundle in Android Studio and protect the signing key.
+
+[Google Android setup](https://developers.google.com/admob/android/quick-start) · [Rewarded ads](https://developers.google.com/admob/android/rewarded) · [Privacy](https://developers.google.com/admob/android/privacy) · [Rewarded ad policies](https://support.google.com/admob/answer/7313578)
 
 ## Device checklist
 
@@ -19,4 +36,4 @@ This is an unsigned Android Studio project. The build uses the sibling frontend 
 
 ## Verification scope
 
-The Java source was syntax-checked. The manifest and staged web resources were checked separately. Chromium exercised the web payload and the pause event. No Android SDK build, APK installation, device profiling or signing was performed.
+The Java sources compiled separately against Android API classes, AndroidX WebKit and the Google Ads and UMP libraries with a test BuildConfig. The Gradle script and publisher ID validation were checked separately. Chromium ran the game and simulated the reward callbacks. The Android Gradle plugin could not be resolved in the build environment. No APK, live ad, consent form or physical device test is claimed.
