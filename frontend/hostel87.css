@@ -1,0 +1,70 @@
+/* All views below use the actual front elevation rendered behind the controls. */
+body #screen-title.active,body #screen-menu.active{
+ background:linear-gradient(90deg,#030407ed 0%,#030407b8 24%,transparent 65%),
+ linear-gradient(0deg,#01030399,transparent 27%,transparent 83%,#02051062);
+}
+body :is(#screen-pause,#screen-choice,#screen-settings,#screen-ach).active{
+ background:radial-gradient(ellipse,#06030388,#04040659 64%,#010103dc);
+}
+body .screen.active .btn{transition:color .22s,border-color .22s,background-color .22s,transform .3s}
+body .screen.active .menu-list .btn:hover{transform:translateX(3px)}
+@media (orientation:portrait){
+ body #screen-title.active,body #screen-menu.active{background:linear-gradient(0deg,#030609f2,#03040699 53%,#08050930)}
+}
+body #ghost-death{background:linear-gradient(180deg,#010306ea 0%,#060306a6 19%,#07040935 40%,#02040535 54%,#020204cb 67%,#050206f7);transition:opacity .7s}
+body #ghost-death:not(.show){visibility:hidden}
+body.burial #ghost-dark{transition:none}
+body.burial #hh-touch,body.burial #hh-pad,body.burial #ghost-diff{display:none!important}
+#last-fracture{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:9300;
+ transition:opacity .55s}
+#last-fracture.break{opacity:1;transition:none}
+body.loss-menu #last-fracture.break{opacity:.4;transition:opacity .6s}
+body.burial #ghost-death[data-left="0"]{background:linear-gradient(#150102ee,transparent 51%,#090001ea 66%,#080002)}
+@media(prefers-reduced-motion:reduce){
+ #last-fracture.break,body .screen.active .menu-list .btn{animation:none;transition:none;transform:none}
+}
+body.touch #hh-touch .btn.act:not(.idle){border-color:#ffe7ad;background:radial-gradient(#923728eb,#46120ce8);box-shadow:0 0 0 4px #f3b77645,inset 0 0 0 3px #42150e}
+body.touch #hh-touch .act.pressed87{animation:act87 .2s ease-out}
+@keyframes act87{0%{transform:scale(.91)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ body .screen.active:not(#screen-story) :is(.panel,.menu-list){animation:card87 .58s cubic-bezier(.16,.8,.24,1) both}
+ @keyframes card87{from{opacity:.1;translate:0 6px}to{opacity:1;translate:0 0}}
+}
+@media (max-width:670px){
+ body #screen-title.active .version{display:block;position:absolute;right:2vw;bottom:4px;font:9px system-ui;letter-spacing:.035em}
+}
+
+/* v90. The seal now occupies its own row in the scrolling paper. */
+body #hh-reader:not(.bare) .paper .seal{position:relative;inset:auto;margin:18px 4px 8px auto;flex-shrink:0}
+body #hh-reader:not(.bare) .paper::after{opacity:.095;z-index:0}
+body #hh-reader:not(.bare) .paper :is(.body,h2,.foot){position:relative;z-index:1}
+body.touch #hh-reader.bare.on{align-items:flex-end;justify-content:flex-start;padding:0 0 max(10px,env(safe-area-inset-bottom)) 3vw;
+ background:radial-gradient(ellipse at 35% 40%,transparent 8%,#0503033b 46%,#020104bb 95%)}
+body.touch #hh-reader.bare.on .paper{box-sizing:border-box;width:min(60vw,440px);padding:8px 12px;max-height:32dvh;border:1px solid #8e7555;background:#120e0bec}
+body.touch #hh-reader.bare.on .foot{display:none}
+body.touch #hh-reader.bare.on .body{font:14px/1.25 Georgia,serif;color:#e8dcc5}
+body.touch #hh-reader.bare.on h2{font:600 16px Georgia,serif;letter-spacing:.06em}
+body.touch #hh-touch .sit{font-size:clamp(10px,2.55vmin,14px)}
+/* Attach each rivulet to a letter serif, anchored above the baseline. */
+body :is(#screen-title,#screen-menu) .logo .l2{color:#d2513d;text-shadow:0 1px 0 #730e09,0 3px 3px #0d0000,0 0 19px #6c120b}
+body :is(#screen-title,#screen-menu) .logo .l2 span{display:inline-block;position:relative}
+body :is(#screen-title,#screen-menu) .l2 span:nth-child(1){--stem:.13em;--run:.47em;--lag:-6s}
+body :is(#screen-title,#screen-menu) .l2 span:nth-child(2){--stem:.37em;--run:.27em;--lag:-3s}
+body :is(#screen-title,#screen-menu) .l2 span:nth-child(4){--stem:.30em;--run:.56em;--lag:-8s}
+body :is(#screen-title,#screen-menu) .l2 span:nth-child(6){--stem:.46em;--run:.36em;--lag:-1s}
+body :is(#screen-title,#screen-menu) .l2 span:not(:nth-child(3),:nth-child(5))::after{
+ position:absolute;content:"";pointer-events:none;top:81%;left:var(--stem);width:clamp(2px,.06em,5px);height:var(--run);
+ background:linear-gradient(90deg,#570303,#c64532 43%,#8b130b 68%,#480403);border-radius:15% 44% 60% 60%;
+ transform-origin:top;box-shadow:1px 2px 2px #11000099;animation:ooze90 14s var(--lag) infinite ease-in-out;
+}
+body :is(#screen-title,#screen-menu) .l2 span:not(:nth-child(3),:nth-child(5))::before{
+ position:absolute;content:"";pointer-events:none;left:calc(var(--stem) - .021em);top:80%;width:max(3px,.104em);height:max(5px,.157em);
+ border-radius:55% 55% 60% 60% / 73% 73% 38% 38%;background:radial-gradient(ellipse at 40% 60%,#f18c69 0 5%,#b72b1b 19%,#730702 60%,#390200);
+ animation:bead90 14s var(--lag) infinite ease-in-out;z-index:1;
+}
+@keyframes ooze90{0%,100%{transform:scaleY(.08)}66%,77%{transform:scaleY(1)}86%{transform:scaleY(.63)}}
+@keyframes bead90{0%,100%{transform:scale(.46)}66%{transform:translateY(calc(var(--run) - .05em))}77%{opacity:1;transform:translateY(calc(var(--run) - .02em)) scaleY(1.22);animation-timing-function:ease-in}81%,99%{opacity:0;transform:translateY(calc(var(--run) + .46em)) scale(.67,1.5)}}
+@media(prefers-reduced-motion:reduce){
+ body :is(#screen-title,#screen-menu) .l2 span::before,body :is(#screen-title,#screen-menu) .l2 span::after{animation:none!important;transform:scaleY(.45)}
+}
+body:has(#hh-reader.on) #hh-keys{display:none}

@@ -1,0 +1,134 @@
+/* The night register. All screen art and props ship in the offline build. */
+:root{
+ --cover:transparent;
+ --grave:transparent;
+ --crimson:#b6382a;--ash:#ebdec8;
+ --scuff:repeating-linear-gradient(116deg,transparent 0 41px,#ad715116 42px,transparent 43px 87px);
+ --panel:var(--scuff),radial-gradient(ellipse at 0 0,#342420e8,transparent 65%),linear-gradient(125deg,#111617f7,#07090afc);
+ --rail:linear-gradient(92deg,#651b17 0 3px,transparent 3px),var(--scuff),linear-gradient(108deg,#251919f5,#101416ef 75%,#17110ff2);
+}
+body #screen-title,body #screen-menu{
+ background:linear-gradient(90deg,#020509c2,#05070962 41%,transparent 67%),linear-gradient(0deg,#000a,transparent 26%),var(--cover),#070b0e;
+}
+#screen-title .logo .l1,#screen-menu .logo .l1,#screen-choice .l1,#screen-pause .l1{
+ color:var(--ash);text-shadow:0 2px 3px #000,0 0 26px #100603;letter-spacing:.025em
+}
+#screen-title .logo .l2,#screen-menu .logo .l2{color:#df6650;text-shadow:0 2px 1px #2d0505,0 0 22px #610702}
+#screen-title .tagline{color:#dfc6a3;text-shadow:0 1px 4px #000}
+#screen-title .tagline:before{content:"";display:inline-block;width:2em;height:1px;margin:0 .7em .3em 0;background:#ba5342}
+#screen-title .version{color:#e2c9a9;text-transform:uppercase}
+#screen-choice,#screen-ach,body #screen-pause,body #screen-settings{
+ background:radial-gradient(ellipse at center,#080707c2,#05070870),var(--cover),#0a0b0c;
+ overflow:auto;touch-action:pan-y;justify-content:safe center
+}
+body #screen-pause.active,body #screen-choice.active{background:radial-gradient(ellipse,#060406e0 10%,#06080b48 88%),var(--grave),#08090a}
+#screen-choice{padding:12px 12px 68px}
+#screen-choice .logo.small,#screen-pause .logo.small{margin:0;font:normal clamp(25px,7vmin,62px)/1.1 Georgia,serif;letter-spacing:.14em}
+#screen-choice .tagline,#screen-pause #pause-status{font:italic clamp(13px,2.3vh,20px)/1.3 Georgia,serif;letter-spacing:.02em;text-transform:none;color:#edcfac;max-width:90vw;margin:1.6vh auto 3vh!important}
+#screen-choice .menu-list{width:min(355px,88vw);gap:8px}
+body :is(#screen-title,#screen-menu,#screen-choice,#screen-pause,#screen-ach,#screen-story) .menu-list .btn,
+body #screen-ach .btn,body #screen-story .btn,body #ghost-death .end-actions button,
+body #ghost-diff button,body #screen-settings .pref-head button{
+ border:1px solid #8c6853a8;color:#efdfc5;background:var(--rail);border-radius:1px;box-shadow:inset 0 0 16px #0006,0 3px 14px #0005;clip-path:none;
+ font:600 clamp(12px,1.75vh,16px)/1.15 Georgia,serif;letter-spacing:.105em;text-transform:uppercase;
+ transition:color .16s,border-color .16s,background-color .16s;text-shadow:0 1px 3px #000;
+}
+#screen-choice .menu-list .btn{padding:8px;margin:0;min-height:44px;width:100%;min-width:0}
+body .screen .menu-list .btn:before,body .screen .menu-list .btn:after,body #screen-ach .btn:before,body #screen-ach .btn:after{display:none}
+body :is(#screen-title,#screen-menu,#screen-choice,#screen-pause) .menu-list .btn:is(.big,[data-act=new]):not(:disabled),
+body #ghost-death .end-actions #ghost-retry,body #ghost-diff button.on{
+ background:var(--scuff),linear-gradient(102deg,#7c170f,#57110f 66%,#300b0b);color:#fff1db;
+ border-color:#bf6346;box-shadow:inset 0 0 16px #340603,0 2px 14px #0009
+}
+body :is(#screen-title,#screen-menu,#screen-choice,#screen-pause,#screen-ach) .menu-list .btn:is(:hover,:focus-visible):not(:disabled),
+body #screen-ach .btn:hover,body #ghost-death .end-actions button:is(:hover,:focus-visible),body #ghost-diff button:hover{
+ background:linear-gradient(95deg,#9d2a1f,#371412);border-color:#ffd699;color:white;outline:1px solid #daaa68;outline-offset:2px
+}
+body #screen-menu .btn:disabled{opacity:.53}
+body #ghost-diff button{font-size:11px}
+body #screen-menu #player-name{border-bottom-color:#aa5c47!important;background:#110e0dcc!important}
+#save-warning{display:block;max-width:315px;color:#ffc19e;margin-top:8px}
+body #screen-settings.active .panel,body #screen-ach .panel{
+ background:var(--panel);border-radius:2px;border:1px solid #87644a;box-shadow:inset 0 0 0 4px #0b0909,inset 0 0 0 5px #80544170,0 18px 72px #000;
+}
+body #screen-ach .panel{box-sizing:border-box;max-width:94vw;max-height:91dvh;overflow:auto;touch-action:pan-y;padding:clamp(14px,3vw,36px)}
+#screen-ach .ach-grid{grid-template-columns:repeat(auto-fit,minmax(min(233px,100%),1fr))}
+body #screen-ach .ach{filter:none;border-color:#44372b;background:#0c0b0aaf;border-left:3px solid #615347}
+#screen-ach .ach small{color:#d1bba5}
+#screen-ach .ach:not(.got) .ic{filter:grayscale(1);opacity:.62}
+body #screen-ach .ach.got{background:var(--rail);border-color:#963f2b}
+body #screen-ach .ach.got b{color:#ffb496;text-shadow:none}
+body #screen-ach .foot{position:sticky;bottom:0}
+#screen-ach .btn{padding:10px 24px}
+body #screen-settings .pref-page .row{border-color:#633d2c}
+body #screen-settings .panel h2,#screen-ach .panel h2{color:#ffe4c4;text-shadow:0 2px 15px #af211a63}
+body #screen-settings .panel button:not(.pref-back){border-radius:1px;border-color:#574335;background:#110e0dac;color:#eedbc8}
+body #screen-settings .panel button[aria-pressed=true],body #screen-settings .pref-page button.on{background:#71251d;color:#fff1d3;border-color:#d58a66}
+#screen-settings input{accent-color:#cb7050}
+#screen-settings .panel .note{color:#d4c3ad}
+@media(max-height:500px){
+ #screen-choice .tagline{margin:4px auto 8px!important}
+ #screen-choice .menu-list{gap:4px}
+ body #screen-pause #pause-status{margin:2px auto 6px!important}
+ #screen-pause .logo.small{font-size:23px}
+ body #screen-menu .menu-list .btn{font-size:11px;letter-spacing:.05em}
+ body #ghost-diff button{font-size:10px;letter-spacing:.04em}
+}
+@media(orientation:portrait){
+ body #screen-title,body #screen-menu{background:linear-gradient(0deg,#06090afa 9%,#060609cc 58%,#0002 90%),var(--cover)}
+}
+/* Skulls share the same ivory, blood and moonlight at all sizes. */
+body #life-bar,body.touch #life-bar{top:max(6px,env(safe-area-inset-top));gap:2px;padding:0 6px 5px;border:0;background:radial-gradient(ellipse,#07080bbb,transparent 74%)}
+.life-mark{position:relative;display:block;flex:none;width:clamp(32px,9vmin,48px);aspect-ratio:1;isolation:isolate}
+.life-mark .relic,.shards i{display:block;position:absolute;inset:0;background:url("./assets/night/skull.webp") 50% 50% / contain no-repeat}
+.life-mark .relic{filter:drop-shadow(0 2px 3px #000)}
+:is(#life-bar,#pause-skulls) .life-mark.spent .relic{filter:grayscale(1) brightness(.36)}
+:is(#life-bar,#pause-skulls) .spent:after{content:"";position:absolute;inset:0;background:#b63123;clip-path:polygon(63% 0,49% 32%,61% 36%,42% 63%,50% 65%,30% 98%,38% 69%,31% 67%,51% 39%,40% 35%)}
+:is(#life-bar,#pause-skulls)[data-left="1"] .life-mark:not(.spent){background:radial-gradient(#bc0405ba,transparent 70%)}
+#pause-skulls:not([hidden]){display:flex;justify-content:center;gap:4px;margin-top:1.5vh}
+#pause-skulls .life-mark{width:clamp(27px,9vh,64px)}
+#death-skulls[hidden],#pause-skulls[hidden]{display:none}
+body #ghost-death{
+ box-sizing:border-box;background:linear-gradient(0deg,#030505 0%,#040508b8 20%,transparent 42%,#03050622 66%,#040507ab 99%),var(--grave),#060909;
+ padding:0;overflow:hidden;transition:opacity .32s;touch-action:pan-y;color:var(--ash)
+}
+body #ghost-death :is(h1,small,p,#death-advice,.end-actions){position:absolute;left:50%;transform:translateX(-50%);margin:0;max-width:none}
+body #ghost-death h1{top:6.2%;width:100%;font:400 min(9vh,10vw)/1.1 Georgia,serif;color:#efd9b6;text-shadow:0 2px 18px #000,0 1px 2px #000;letter-spacing:.105em}
+body #ghost-death[data-left="0"] h1{color:#f2765d}
+body #ghost-death small{top:20%;width:100%;color:#ffd5a2;font:600 clamp(10px,1.9vh,18px)/1.1 monospace;letter-spacing:.145em;text-shadow:0 1px 4px #000}
+body #ghost-death p,body #ghost-death #death-advice{width:min(94%,850px);color:#f6e8d1;font:400 clamp(13px,2.4vh,22px)/1.18 Georgia,serif;text-shadow:0 2px 4px #000;top:67%}
+body #ghost-death #death-advice{font:italic clamp(12px,2vh,18px)/1.18 Georgia,serif;color:#daba94;top:73%}
+body #ghost-death .end-actions{display:flex;gap:12px;width:min(91%,520px);bottom:max(7%,env(safe-area-inset-bottom))}
+body #ghost-death .end-actions button{flex:1;min-width:0;width:auto;text-align:center;margin:0;min-height:46px;padding:8px;letter-spacing:.07em}
+@media(max-height:540px){
+ body #ghost-death .end-actions{bottom:3.5%}
+ body #ghost-death .end-actions button{min-height:44px;font-size:12px}
+ body #ghost-death p{top:66%}
+ body #ghost-death #death-advice{top:72%}
+}
+@media(max-height:395px){
+ body #ghost-death #death-advice{display:none}
+ body #ghost-death small{top:18%}
+ body #ghost-death p{top:66%;font-size:12px}
+}
+@media(orientation:portrait){
+ #death-skulls{top:56%}
+ body #ghost-death p{top:61%;width:90%}
+ body #ghost-death #death-advice{top:71%;width:90%}
+ body #ghost-death .end-actions{bottom:9%}
+ body #ghost-death .end-actions button{font-size:12px;letter-spacing:.01em}
+}
+@media(max-width:540px) and (orientation:landscape){body.touch #life-bar .life-mark{width:27px}}
+@media(prefers-reduced-motion:reduce){
+ body #ghost-death,body .screen.active,.struck .lost .shards i{transition:none;animation:none}
+}
+#gameVignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse,#05030200 23%,#08060552 56%,#010000f5 94%)}
+body #screen-ach.active .panel{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+body #screen-ach .ach-grid{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+body #screen-ach .foot{position:static;margin:8px auto 0}
+@media(max-height:510px){
+ body #screen-pause .menu-list [data-act=to-menu-save]{grid-column:1/-1}
+ body #screen-ach.active .panel{padding:12px 15px}
+ body #screen-ach .panel h2{margin:0;font-size:22px}
+ body #screen-ach .ach-count{margin:6px 0;font-size:12px}
+}

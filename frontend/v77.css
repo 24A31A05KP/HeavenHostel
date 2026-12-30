@@ -1,0 +1,100 @@
+/* Keep the back button and section picker in view on short screens. */
+#screen-settings {padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#screen-settings.active .panel{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;grid-template-rows:auto auto minmax(0,1fr);width:min(100%,660px);max-height:100%;padding:18px 24px;overflow:hidden;background:linear-gradient(140deg,#142529,#081417);border:1px solid #87704d;border-radius:12px;box-sizing:border-box}
+#screen-settings .panel .pref-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#screen-settings .pref-head h2{margin:0;font:normal 28px Georgia,serif;letter-spacing:.025em}
+#screen-settings .pref-head button,#screen-settings .pref-nav button,#screen-settings .seg button{cursor:pointer;box-shadow:none;font:600 14px system-ui;color:#dfd8c6;border:1px solid #475955;border-radius:6px;background:#07141788;min-height:44px;padding:4px 10px}
+#screen-settings .pref-head button{min-width:84px}
+#screen-settings .pref-nav{display:flex;gap:4px;margin:10px 0;padding:4px;background:#050d10ad;border-radius:8px}
+#screen-settings .pref-nav button{flex:1;border-color:transparent;color:#b7c7c7;background:transparent}
+#screen-settings .pref-nav [aria-pressed=true]{background:#323e3d;border-color:#837255;color:#ffdfa2}
+#screen-settings .pref-page{min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-color:#82725d transparent;scrollbar-width:thin;padding-right:5px}
+#screen-settings [hidden]{display:none!important}
+#screen-settings .pref-page .row{letter-spacing:0;display:grid;grid-template-columns:34% 1fr 52px;gap:8px;font:500 15px system-ui;color:#ede3cd;text-align:left;min-height:54px;padding:5px 0;align-items:center}
+#screen-settings .pref-page label{grid-column:auto}
+#screen-settings .pref-page .seg{grid-column:2/-1}
+#screen-settings .pref-page input{height:38px}
+#screen-settings .pref-page .val{font:600 13px monospace;color:#f4cf93}
+#screen-settings .pref-page button.on{background:#e2bd84;color:#081719;border-color:#f2d8a3}
+#screen-settings .pref-page .note{font:13px/1.4 system-ui;text-align:left;color:#bbc7bd;margin:9px 0 2px}
+#screen-settings #render-size{color:#f2d397;font-variant-numeric:tabular-nums}
+#screen-settings :focus-visible,#hh-touch .btn:focus-visible{outline:2px solid #ffce80;outline-offset:-3px}
+@media(max-height:590px) and (orientation:landscape){
+ #screen-settings.active .panel{grid-template-columns:minmax(100px,22%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px 16px;padding:9px 14px;width:min(100%,790px)}
+ #screen-settings .pref-head{grid-column:1/-1}
+ #screen-settings .pref-head h2{font-size:23px}
+ #screen-settings .pref-nav{flex-direction:column;margin:0;align-self:start}
+ #screen-settings .pref-page .row{font-size:13px;min-height:46px;padding:2px 0;gap:4px;grid-template-columns:32% 1fr 48px}
+ #screen-settings .pref-page .seg button{font-size:12px;padding:2px;min-width:0;text-transform:none}
+ #screen-settings .pref-page .note{font-size:12px}
+}
+@media(max-width:530px) and (orientation:portrait){
+ #screen-settings.active .panel{padding:10px}
+ #screen-settings .pref-page .row{grid-template-columns:1fr 48px}
+ #screen-settings .pref-page :is(label,.seg){grid-column:1/-1}
+ #screen-settings .panel button{font-size:13px;padding:3px}
+}
+/* Touch targets remain full size even at the lowest opacity. */
+body.touch #hh-touch .btn:not(.act),body.touch #hh-touch .stick,body.touch #hh-touch .act.idle{opacity:var(--pad-alpha,.9)}
+body.touch #hh-touch .btn:not(.mini) svg{width:43%;height:43%;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.85;margin-bottom:2px;pointer-events:none}
+body.touch #hh-touch .btn:not(.mini,.act){font-size:clamp(10px,2.75vmin,13px);background-color:#07191dcc;border:1px solid #decb9eaa}
+body.touch #hh-touch .btn.mini{border-radius:14px;border:1px solid #eac28e88;background:#07191dcc}
+body.touch #hh-touch .btn.act{border:2px solid #dfbd83;background:#102022cc}
+body.touch #hh-touch .btn.act:not(.idle){opacity:1}
+body.touch #hh-touch .btn:active{background:#803427;opacity:1}
+body.touch #hh-touch .stick{border:1px solid #f0dbbd99;box-shadow:inset 0 0 0 8px #09161c47;background:radial-gradient(circle,#07121784 48%,#14242b5c 49%)}
+body.touch #hh-touch .stick .knob{background:radial-gradient(circle at 40% 26%,#f2d9a5e0,#bd8b57bd);border:1px solid #ffe1ae;box-shadow:0 2px 9px #0007}
+body.touch #hh-hintbtn{min-height:44px;box-sizing:border-box;background:#0a191de3;border:1px solid #d3b17d99;top:max(8px,env(safe-area-inset-top));border-radius:14px}
+body.touch #life-bar{top:max(12px,env(safe-area-inset-top));border-radius:18px;border:1px solid #d3b17d55;background:#0a141bc7}
+body.touch.stick-right #hh-touch .zone-look{left:0;right:auto}
+body.touch.stick-right #hh-touch .zone-move{right:0;left:auto}
+body.touch.stick-right #hh-touch .stick{right:var(--edge);left:auto}
+body.touch.stick-right #hh-touch .act{right:auto;left:max(12px,4vmin,env(safe-area-inset-left))}
+body.touch.stick-right #hh-touch :is(.sit,.jump){right:auto;left:calc(max(12px,4vmin,env(safe-area-inset-left)) + var(--main) + var(--gap))}
+body.touch #hh-pad{box-sizing:border-box;width:min(428px,48vw);padding:4px;background:#0c191bf7;border-color:#998058}
+body.touch #hh-pad .r{gap:2px}
+body.touch #hh-pad button{min-width:0;height:clamp(36px,11vmin,48px);background:#233334;border:1px solid #978564;color:#ffeac7}
+body.touch #hh-pad button.big{height:46px;font:600 12px system-ui}
+body.touch #hh-pad button:is(.go,.keep){background:#d9b583;color:#0b1719}
+body.touch #hh-pad button:active{background:#8a3528;color:white}
+body.touch #hh-pad.reader-keys{width:min(30vw,230px)}
+body.touch #hh-pad .r:first-child{flex-direction:column;gap:6px}
+body.touch #hh-pad button.big{flex:none}
+body.touch #hh-reader.bare{padding-bottom:8px;justify-content:flex-start;padding-left:3vw}
+body.touch #hh-reader.bare .paper{width:min(60vw,460px)}
+/* A compact pause screen keeps all actions visible with the ghost viewer enabled. */
+#screen-pause.active{background:linear-gradient(#030a0dbe,#071216ed);padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y}
+#screen-pause .logo.small .l1{font:normal clamp(26px,7vh,52px) Georgia;color:#f3d9b2;letter-spacing:.13em;text-shadow:0 2px 8px #000}
+#screen-pause #pause-status{color:#e0bb84;font:500 15px system-ui;letter-spacing:.06em;margin:6px 0 16px!important}
+#screen-pause .menu-list{display:grid;gap:8px;width:min(90vw,385px)}
+#screen-pause .menu-list .btn{min-width:0;width:100%;border-radius:7px;clip-path:none;border:1px solid #716044;background:#101f22;color:#f0e8d4;font:600 15px system-ui;letter-spacing:.02em;min-height:44px;padding:7px;text-align:center}
+#screen-pause .menu-list .btn:before,#screen-pause .menu-list .btn:after{display:none}
+#screen-pause .menu-list .big{background:#873b2c;border-color:#c47f52}
+#screen-pause .menu-list .btn:is(:hover,:focus-visible){border-color:#ffd59a;background:#50352c}
+@media(max-height:510px){
+ #screen-pause .menu-list{grid-template-columns:1fr 1fr;width:min(90vw,560px);margin:0;gap:5px}
+ #screen-pause .menu-list .btn{font-size:13px}
+ #screen-pause .menu-list .big{grid-column:1/-1}
+ #screen-pause .logo.small{margin:0;font-size:24px}
+ #screen-pause #pause-status{margin:4px 0 10px!important}
+}
+#screen-settings .pref-page input[type=range]{box-sizing:border-box;margin:0;border:0;background:linear-gradient(#736951,#736951) center/100% 4px no-repeat}
+#screen-settings input[type=range]::-webkit-slider-thumb{background:#e5be82;border:2px solid #fff0ca;border-radius:50%;width:20px;height:20px;box-shadow:0 0 0 4px #e5be8218}
+#screen-settings input[type=range]::-moz-range-thumb{background:#e5be82;border:2px solid #fff0ca;border-radius:50%;width:16px;height:16px}
+#screen-settings.active .panel .pref-head h2{margin:0}
+@media(max-height:590px) and (orientation:landscape){
+ #screen-settings.active .panel .pref-head h2{font-size:22px}
+ #screen-settings .panel .pref-page .row{min-height:46px;box-sizing:border-box}
+ #screen-settings .panel .pref-page .seg button{min-height:42px}
+ #screen-settings .panel .pref-page{align-self:stretch;min-width:0}
+}
+body.touch #hh-touch .mini.light[aria-pressed=true] svg{stroke:#ffd28a;filter:drop-shadow(0 0 3px #dda04c77)}
+body.touch #hh-touch .mini.light[aria-pressed=false]{color:#b7c0bc;border-color:#81919488}
+body.touch #practice{top:max(8px,env(safe-area-inset-top));left:49%;transform:translateX(-50%);min-width:0;width:min(36vw,260px);padding:7px 9px;background:#091516e8;border:1px solid #947754;border-radius:10px;text-align:center}
+body.touch #practice h4{font:600 11px system-ui;color:#edbf7f;letter-spacing:.03em;margin:0}
+body.touch #practice :is(button,li,li:before){display:none}
+body.touch #practice li.current{display:block;color:#f7efda;letter-spacing:0;font:500 13px/1.2 system-ui;margin:3px 0 0}
+@media(max-width:630px){
+ body.touch #practice{left:44%;width:34vw}
+ body.touch #practice li.current{font-size:12px}
+}

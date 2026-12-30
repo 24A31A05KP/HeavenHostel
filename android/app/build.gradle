@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+def gameAssets = layout.buildDirectory.dir("generated/game")
+def copyGame = tasks.register("copyGame", Sync) {
+    from(rootProject.file("../frontend")) {
+        exclude "js/sw.js"
+    }
+    into(gameAssets)
+}
+
+android {
+    namespace "in.bharat.heavenhostel"
+    compileSdk 36
+    defaultConfig {
+        applicationId "in.bharat.heavenhostel"
+        minSdk 26
+        targetSdk 36
+        versionCode 93
+        versionName "0.93"
+    }
+    sourceSets.main.assets.srcDir(gameAssets)
+    androidResources { noCompress += ["glb", "wav", "mp3"] }
+}
+tasks.named("preBuild").configure { dependsOn(copyGame) }
+
+dependencies { implementation "androidx.webkit:webkit:1.12.1" }

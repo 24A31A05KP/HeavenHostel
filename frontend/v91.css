@@ -1,0 +1,100 @@
+/* Each scrap has its own torn silhouette. The paper can move independently
+   of the button so the entire rectangular hit area stays available. */
+body :is(.screen.active .menu-list .btn,#screen-ach .btn,#screen-story .btn,#screen-settings .pref-back,#ghost-death .end-actions button){
+ --scrap:url("./assets/night/torn-0.webp"); --tilt:-.85deg; --delay:0s;
+ text-align:center!important;isolation:isolate;overflow:visible!important;border:0!important;outline-offset:3px;
+ background:none!important;box-shadow:none!important;clip-path:none!important;
+ font-family:Georgia,"Times New Roman",serif!important;font-weight:900!important;
+ color:#680907!important;letter-spacing:.085em;
+ text-shadow:.55px .7px #420100,0 0 1.4px #a72918ab,0 -1px #ffdbad70!important;
+ transition:transform .25s cubic-bezier(.17,.78,.26,1.36),filter .18s!important;
+}
+body :is(.screen.active .menu-list .btn,#screen-ach .btn,#screen-settings .pref-back,#ghost-death .end-actions button){position:relative}
+body :is(#screen-title,#screen-menu,#screen-choice).screen.active .menu-list .btn{font-size:clamp(14px,2.24vh,20px)}
+body :is(#screen-title,#screen-menu,#screen-choice).screen.active .menu-list .btn.big{font-size:clamp(16px,2.62vh,23px)}
+body :is(.screen .btn,#ghost-death button):nth-child(3n+2){--scrap:url("./assets/night/torn-1.webp");--tilt:.65deg;--delay:.05s}
+body :is(.screen .btn,#ghost-death button):nth-child(3n){--scrap:url("./assets/night/torn-2.webp");--tilt:-.35deg;--delay:.11s}
+body :is(.screen.active .menu-list .btn,#screen-ach .btn,#screen-story .btn,#screen-settings .pref-back,#ghost-death .end-actions button)::before{
+ display:block!important;content:""!important;position:absolute;inset:-1px -3px!important;
+ width:auto!important;height:auto!important;opacity:1!important;pointer-events:none;z-index:-1;border:none!important;
+ background:var(--scrap) center/100% 100% no-repeat!important;box-shadow:none!important;
+ filter:drop-shadow(1px 5px 3px #000a);transform-origin:50% 50%;
+ transform:translateY(-1%) rotate(var(--tilt));transition:transform .38s,filter .26s;
+}
+body .screen.active .menu-list .btn::before{animation:paperSettle .62s var(--delay) cubic-bezier(.22,.64,.29,1) backwards}
+body :is(.screen.active .menu-list .btn,#screen-ach .btn,#screen-story .btn,#screen-settings .pref-back,#ghost-death .end-actions button)::after{
+ position:absolute;pointer-events:none;content:""!important;display:block!important;
+ inset:auto 27% 14% 27%!important;height:4px!important;width:auto!important;border:none!important;
+ background:linear-gradient(80deg,#62040025,#8c0806 30%,#580300,#80020050)!important;
+ clip-path:polygon(0 75%,13% 29%,43% 16%,38% 0,88% 27%,73% 32%,100% 56%,63% 59%,71% 82%,44% 58%,5% 100%,16% 56%);
+ transform:scaleX(0) rotate(-1deg);transform-origin:left;transition:transform .33s ease-out;
+}
+body .screen.active .menu-list .btn:is(.big,[data-act=new]):enabled::after,
+body #ghost-death #ghost-retry::after,body .screen.active .btn:is(:focus-visible,:hover):enabled::after{transform:scaleX(1) rotate(-1deg)}
+body .screen.active .btn:disabled{filter:grayscale(.87)}
+body .screen.active .btn:focus-visible{outline:2px solid #ffd59a!important}
+@media(hover:hover){
+ body :is(.screen.active .menu-list .btn,#screen-ach .btn,#screen-settings .pref-back,#ghost-death .end-actions button):enabled:hover{transform:translateY(-2px) scale(1.025);outline:none;color:#920600!important}
+ body :is(.screen.active .btn,#screen-settings .pref-back,#ghost-death .end-actions button):enabled:hover::before{transform:perspective(850px) rotateY(-3deg) rotate(.23deg);filter:brightness(1.12) drop-shadow(2px 8px 5px #000b)}
+}
+body :is(.screen.active .menu-list .btn,#screen-ach .btn,#screen-settings .pref-back,#ghost-death .end-actions button):enabled:active{transform:scale(.967) translateY(2px);transition-duration:.065s!important}
+@keyframes paperSettle{
+ from{transform:perspective(720px) rotateX(31deg) translateY(-12px) rotate(-3deg)}
+ 55%{transform:perspective(720px) rotateX(-9deg) translateY(2px) rotate(.7deg)}
+ 80%{transform:rotate(-.95deg)}
+}
+#stamina{
+ position:fixed;bottom:max(4vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ z-index:625;pointer-events:none;display:flex;align-items:center;gap:6px;width:clamp(174px,18vw,294px);
+ color:#edddbe;text-shadow:0 1px 3px black;filter:drop-shadow(0 1px 2px #000);
+ font:700 11px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:opacity .25s,color .17s;
+}
+#stamina[hidden],body:not(.playing) #stamina,body.burial #stamina{display:none!important}
+#stamina svg{width:18px;fill:currentColor;flex:none}
+#stamina div{height:5px;background:#130e0bcc;box-shadow:0 0 0 1px #dcc29975;position:relative;flex:1}
+#stamina i{display:block;height:100%;background:currentColor;transform-origin:left}
+#stamina div:after{content:"";position:absolute;left:30%;top:-1px;bottom:-1px;border-left:1px solid #3d1b11}
+#stamina span{min-width:32px}
+#stamina[data-mode=full]{opacity:.62}
+#stamina[data-mode=run],body.touch #hh-touch .stick.extended{color:#ffda89}
+#stamina:is([data-mode=tired],[data-mode=low]),body.touch #hh-touch .stick.extended.recovering{color:#ff745c}
+#stamina[data-mode=tired] svg{animation:winded .58s ease-in-out infinite alternate}
+@keyframes winded{to{opacity:.45}}
+/* Keep the guidance clear of the meter, including while fading out. */
+body #hh-keys{bottom:calc(max(4vh,14px,env(safe-area-inset-bottom)) + 25px)!important}
+body.touch #toast{top:max(65px,calc(14vmin + 14px),calc(env(safe-area-inset-top) + 56px));right:14px;min-width:0;padding:6px 11px;max-width:42vw}
+body.touch #toast b{font-size:14px;letter-spacing:.03em}
+body.touch #toast small{font-size:9px}
+body.touch #toast span{font-size:11px}
+body.touch #hh-touch .stick.extended{border-color:currentColor;box-shadow:0 0 0 3px currentColor,inset 0 0 18px #0009}
+body.touch #hh-touch .stick.extended .knob{border-color:currentColor;background:#20140fe6}
+body.touch #hh-touch .stick::after{
+ content:"";pointer-events:none;position:absolute;top:-15px;left:calc(50% - 11px);width:22px;height:13px;
+ background:#ecdaba9e;clip-path:polygon(50% 0,100% 30%,100% 46%,50% 19%,0 46%,0 30%,0 84%,50% 55%,100% 84%,100% 100%,50% 74%,0 100%,0 30%);
+}
+body.touch #hh-touch .stick.extended::after{background:currentColor}
+@media(max-height:500px){
+ body #screen-menu.screen.active .menu-list .btn,body #screen-pause.screen.active .menu-list .btn{font-size:12px;letter-spacing:.035em}
+ #stamina{bottom:max(14px,env(safe-area-inset-bottom));width:min(185px,35vw);gap:4px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ body .screen.active .btn,body .screen.active .btn::before,body .screen.active .btn::after,body #ghost-death .end-actions button,body #screen-settings .pref-back,#stamina,#stamina svg{transition:none!important;animation:none!important}
+}
+/* Smaller difficulty slips keep a visible ink mark on the chosen setting. */
+body #ghost-diff button[data-d]{
+ position:relative;isolation:isolate;border:0;box-shadow:none;
+ color:#500400;text-shadow:0 .5px #470400;font-weight:bold;
+ background:url("./assets/night/torn-1.webp") center/100% 86% no-repeat;
+ filter:brightness(.79) saturate(.8) drop-shadow(0 2px 3px #0007);
+}
+body #ghost-diff button[data-d]:is(.on,:hover,:focus-visible){color:#870900;filter:brightness(1.13) drop-shadow(0 2px 3px #0007)}
+body #ghost-diff button.on::after{content:"";position:absolute;inset:69% 13% auto;height:3px;background:#920c05;clip-path:polygon(2% 30%,89% 0,100% 60%,26% 100%)}
+body #ghost-diff button:focus-visible{outline:1px solid #ffca8b}
+@media(max-width:540px) and (orientation:landscape){
+ body.touch #hh-keys{font-size:11px;padding:4px}
+ body.touch #stamina{width:30vw}
+}
+/* Rotated edges and the press animation stay inside compact menu grids. */
+body .screen.active .menu-list .btn::before{inset:0 3px!important}
+body #screen-pause.screen.active .menu-list .btn::before{inset:0 6px!important}
+body #screen-pause.screen.active .menu-list .btn:enabled:hover{transform:translateY(-1px)}

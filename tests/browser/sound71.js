@@ -1,0 +1,90 @@
+async ()=>{
+    const {audio:a,camera:c,player:p,ghosts:g,placePlayer,inventory}=__game;
+    const {setMenuMode}=await import("/js/haunted.js");
+    const {attackPose}=await import("/js/encounters.js");
+    const {RamuAudio}=await import("/js/ramuAudio.js");
+    const check=(ok,label)=>{if(!ok)throw Error(label);console.log("PASS",label)};
+    setMenuMode(false);
+    inventory.flags.add("main_unlocked");
+    check(a.init(),"Web Audio starts");
+    a.setMode("game");a.setGameMute(false);a.setPaused(false);
+    a.cam=c;a.pl=p;
+    const keys=["chain","breath","gv_where","gv_door_warning","ghostNear","ghostKill","gv_pray","growl","thud"];
+    for(let i=0;i<160&&keys.some(k=>!a.sample(k));i++)await new Promise(r=>setTimeout(r,100));
+    check(keys.every(k=>a.sample(k)),"decode "+keys.join(", "));
+    const touch=location.search.includes("touch=1");
+    check(!!a.phoneTone===touch&&a.ramu.mobile===touch,"speaker profile");
+    c.position.set(0,1.7,0);c.rotation.set(0,0,0);c.updateMatrixWorld();
+    a.stopHunter();
+    const r=a.ramu;
+    r.follow(-3,1.6,-1,0,{},false);
+    const breath=()=>a.ghostSfx("breath",-3,1.6,-1);
+    check(breath()>5&&!breath(),"no doubled breath");
+    const b=r.cues.get("breath"),level=b.target;
+    check(b.field.pan<-.5&&a.ghostVoice("where",-3,1.6,-1)>0,"left approach");
+    r.update();
+    check(b.target<level*.25&&!a.ghostVoice("where",-3,1.6,-1),"speech ducks breathing and excludes a second line");
+    const line=r.cues.get("line"),open=line.target;
+    c.rotation.y=Math.PI;c.updateMatrixWorld();r.update();
+    check(line.field.pan>.5,"rotate while a recording plays");
+    r.follow(-3,1.6,-1,0,{walls:1,door:1},false);r.update();
+    check(line.target<open*.55&&line.field.cutoff<4000,"closed door and wall");
+    a.stopHunter();
+    c.rotation.y=0;c.updateMatrixWorld();
+    r.follow(2,1.5,0,0,{},false);
+    a.ghostVoice("door_warning",-2,1.5,0);r.update();
+    check(r.cues.get("line")?.field.pan<0,"opening stays at doorway");
+    a.stopHunter();
+    a.pl={pos:{x:0,y:.45,z:0},hidden:true,hideSpot:{exit:{y:1.7}}};
+    a.setHidden(true);c.position.x=52;c.updateMatrixWorld();
+    a.chainUpdate(-2,.15,-1,{speed:1,landing:2,stride:true,occ:{door:1}});
+    check(a.cs?.src&&r.listener().feet===0&&breath()>0,"chain and breath from hiding place");
+    a.pl=p;a.setHidden(false);a.stopHunter();
+    a.setGameMute(true);check(!breath(),"muted");
+    a.setGameMute(false);a.setPaused(true);check(!breath(),"paused");a.setPaused(false);
+    // Render both channels through actual Web Audio nodes with a decoded recording.
+    const ctx=new OfflineAudioContext(2,88200,44100);
+    c.position.set(0,1.7,0);c.updateMatrixWorld();
+    const h=Object.create(a);h.ctx=ctx;h.cOut=ctx.createGain();h.revSend=ctx.createGain();
+    h.cOut.connect(ctx.destination);h.ramu=new RamuAudio(h,touch);
+    h.ghostVoice("where",2,1.6,-.5);
+    const data=await ctx.startRendering();
+    const power=i=>data.getChannelData(i).reduce((sum,x)=>sum+x*x,0);
+    check(power(1)>1.5*power(0)&&power(1)>.01,"rendered stereo energy on right");
+    const {DOOR_A,DOOR_B}=await import("/js/cellarlayout.js");
+    g.fl=0;g.gy=-4;
+    for(const [door,dx,dz] of [[DOOR_A,1,0],[DOOR_B,0,1]]){
+        const doorObj=g.doors.find(d=>Math.hypot(d.x-door.x,d.z-door.z)<.15&&d.y<0);
+        check(doorObj&&g.cellarSoundBlocks.includes(doorObj.mesh),"cellar door in sound geometry");
+        p.pos.set(door.x+dx,-2.3,door.z+dz);
+        const probe=()=>{
+            doorObj.d.pivot.updateMatrixWorld(true);
+            return g.chainOcclusion(.25,{x:door.x-dx,y:-4,z:door.z-dz}).door;
+        };
+        const pivot=doorObj.d.pivot,angle=pivot.rotation.y;
+        pivot.rotation.y=0;
+        check(probe()===1,"closed cellar door muffles sound");
+        pivot.rotation.y=Math.PI/2;
+        check(probe()===0,"open cellar door clears ray");
+        pivot.rotation.y=angle;pivot.updateMatrixWorld(true);
+    }
+    const log=[],real=r.play.bind(r);
+    r.play=(kind,...args)=>{const len=real(kind,...args);if(len)log.push([kind,g.kill?.t]);return len};
+    const m=g.model;
+    for(const kind of ["hook","lunge","pull"]){
+        g.reset(true);g.fl=g.gy=0;g.visible=true;m.setVisible(true);
+        m.root.position.set(22,0,-1);m.root.rotation.y=g.yaw=0;m.floorY=0;
+        m.chain.reset(m.handPos(g.hand));m.eyePos(g.eye);
+        g.state="patrol";g.mercy=g.pause=g.speed=0;
+        placePlayer(22,1.7,0,0);g.chaseT=kind==="hook"?2:0;
+        log.length=0;g.startKill(kind==="pull");
+        for(let i=0;i<34;i++)g.updateKill(1/30);
+        const grab=log.filter(([k])=>k==="grab");
+        const offset=grab[0]?.[1]-attackPose(kind,0).contact;
+        check(grab.length===1&&offset>=0&&offset<.034,"single grab at "+kind+" contact");
+    }
+    for(let i=0;i<200&&!g.kill.thud;i++)g.updateKill(1/30);
+    check(log.filter(([k])=>k==="strike"||k==="impact").map(x=>x[0]).join()==="strike,impact","final strike then impact");
+    a.setMode("menu");check(!r.cues.size&&!a.cs,"clear on menu");
+    return "sound passed";
+}
